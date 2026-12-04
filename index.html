@@ -96,8 +96,22 @@ el('join').onclick=async()=>{try{const v=await api('/api/rooms/'+code+'/join','P
 const localOnly=!shareBase&&(location.hostname==='localhost'||location.hostname==='127.0.0.1');
 const link=()=> (shareBase||location.origin).replace(/\/$/,'')+'/?room='+encodeURIComponent(code);
 async function copyLink(){
- try{await navigator.clipboard.writeText(link());el('shareHint').textContent='링크를 복사했어요. 친구에게 붙여넣어 보내세요.'+(localOnly?' 현재 주소는 같은 기기에서만 열려요.':'')}
- catch{prompt('아래 링크를 복사해 주세요.',link())}
+ const value=link();
+ let copied=false;
+ if(navigator.clipboard?.writeText && window.isSecureContext){
+  try{await navigator.clipboard.writeText(value);copied=true}catch{}
+ }
+ if(!copied){
+  const field=document.createElement('textarea');
+  field.value=value;field.setAttribute('readonly','');
+  field.style.position='fixed';field.style.opacity='0';
+  document.body.appendChild(field);field.select();field.setSelectionRange(0,value.length);
+  try{copied=document.execCommand('copy')}catch{}
+  field.remove();
+ }
+ if(copied)el('shareHint').textContent='링크가 클립보드에 복사됐어요.'+(localOnly?' 현재 주소는 같은 기기에서만 열려요.':'');
+ else prompt('자동 복사가 차단됐어요. 아래 링크를 길게 눌러 복사해 주세요.',value);
+ return copied;
 }
 el('copy').onclick=copyLink;
 el('share').onclick=async()=>{
