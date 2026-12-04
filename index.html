@@ -1,13 +1,56 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>우리 어디서 만날까?</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui;color:#1d3041;background:#e6edf1}.app{display:grid;grid-template-columns:390px 1fr;height:100dvh}.panel{background:#fff;padding:24px;overflow:auto;z-index:3;box-shadow:5px 0 20px #1232}#map{height:100%;background:#dce6e9}h1{font-size:25px;margin:4px 0 8px}h2{font-size:17px;margin:24px 0 10px}p{color:#637788;line-height:1.5;font-size:14px}label{display:block;font-size:13px;font-weight:700;margin:17px 0 7px}input,select,button{font:inherit;border-radius:10px;min-height:44px}input,select{width:100%;border:1px solid #ccd8e1;padding:9px}button{border:1px solid #ccd8e1;background:white;padding:9px 13px;cursor:pointer;font-weight:700}button.primary{background:#205e9c;color:#fff;border-color:#205e9c}button:disabled{opacity:.5}.row{display:flex;gap:8px}.row>*{flex:1}.card,.notice{border:1px solid #e2eaf0;border-radius:12px;background:#f7fafc;padding:12px;margin:10px 0}.card strong{display:block}.card small,.status span{color:#627786;font-size:12px}.item{display:block;width:100%;text-align:left;background:white;margin:6px 0}.item small{display:block;color:#657888}.status{display:flex;justify-content:space-between;border-bottom:1px solid #e7edf1;padding:10px 0;font-size:14px}.hidden{display:none!important}.badge{font-size:12px;color:#205e9c;background:#e8f2fb;padding:5px 9px;border-radius:20px}#results a{color:#205e9c}#results .place{margin-top:8px;font-size:13px}#searchResults,#nearbyResults{max-height:210px;overflow:auto}.error{color:#a52b3c;background:#fff1f2}@media(max-width:700px){.app{display:flex;flex-direction:column-reverse}.panel{height:46dvh;min-height:300px;border-radius:20px 20px 0 0;margin-top:-18px;padding:18px;box-shadow:0 -5px 20px #1232}#map{height:54dvh;min-height:270px}}
+
+:root{--ink:#191f28;--sub:#6b7684;--line:#e8edf2;--blue:#3182f6;--orange:#ff7d4d}
+body{color:var(--ink);background:#f4f6f8}
+.app{grid-template-columns:420px 1fr}
+.panel{padding:30px 28px;background:#fff;box-shadow:10px 0 28px #1f293712}
+h1{font-size:30px;line-height:1.2;letter-spacing:-.055em;margin:17px 0 10px}
+h2{font-size:18px;letter-spacing:-.025em;margin:29px 0 12px}
+p{color:var(--sub);font-size:14px;line-height:1.6}
+label{font-size:13px;color:#343e4b;margin-top:22px}
+input,select{border:1px solid #e2e8ee;background:#f8f9fb;min-height:49px;padding:12px 14px;color:var(--ink)}
+input:focus,select:focus{outline:3px solid #cfe5ff;border-color:var(--blue);background:#fff}
+button{border:1px solid var(--line);min-height:48px;border-radius:12px;color:#344355;transition:transform .15s,background .15s}
+button:active{transform:scale(.98)}
+button.primary{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 7px 16px #3182f62b}
+button.primary:not(:disabled):hover{background:#2275e7}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 5px 18px #202c3a0a}
+.card strong{font-size:15px}
+.card small{display:block;line-height:1.5;margin-top:5px}
+.notice{background:#f4f7fa;color:#647483;border:0;border-radius:12px;padding:14px;font-size:13px}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff}
+.item:hover{border-color:#a9cefa;background:#f9fcff}
+.item strong{font-size:14px}
+.status{padding:14px 2px;border-color:#edf1f4}
+.status span{font-weight:650}
+.badge{background:#fff0e9;color:#dc653a;font-weight:800;letter-spacing:.01em;padding:7px 11px}
+#badge{float:right;color:var(--blue);font-weight:800;font-size:13px;padding-top:6px}
+#results .card:first-of-type{border-color:#b8d8ff;background:#f8fbff}
+#results .place{padding-top:6px}
+#results a{color:#1769d7;font-weight:700;text-decoration:none}
+#results a:hover{text-decoration:underline}
+#map{background:#e9eef1}
+.error{background:#fff1f2;color:#b13247}
+.share-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+.share-row button{min-width:0}
+.share-row .primary{background:#ff7d4d;border-color:#ff7d4d;box-shadow:0 6px 16px #ff7d4d24}
+.share-row .primary:not(:disabled):hover{background:#f26e3d}
+@media(max-width:700px){
+.app{display:flex;flex-direction:column-reverse}
+#map{height:53dvh;min-height:260px}
+.panel{height:47dvh;min-height:310px;padding:20px 20px 35px;border-radius:24px 24px 0 0;margin-top:-19px;box-shadow:0 -8px 28px #1f293720}
+h1{font-size:27px;margin-top:13px}
+h2{margin-top:24px}
+}
 </style>
 <div class="app"><aside class="panel"><span class="badge">서울 모임 시제품</span><span id="badge"></span><h1>우리 어디서 만날까?</h1><p>각자 출발할 곳을 정하면 모두에게 적당한 만남 지점을 찾아요.</p>
 <div id="start"><label>모임 최대 인원</label><select id="capacity"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select><label>약속 목적</label><select id="purpose"><option>식사</option><option>술</option><option>카페</option><option>산책</option></select><button id="create" class="primary" style="width:100%;margin-top:18px">모임 만들기</button><p class="notice">정원은 만든 뒤 바꿀 수 없어요. 모임은 서버 재시작 또는 24시간 뒤 사라집니다.</p></div>
 <div id="invite" class="hidden"><p class="notice">이 모임에 초대받았어요. 본인의 장소와 시간만 입력할 수 있어요.</p><button id="join" class="primary" style="width:100%">모임 참여하기</button></div>
-<div id="room" class="hidden"><div class="card"><strong>모임 링크</strong><small>다른 사람에게 출발 위치는 보이지 않아요.</small><div class="row" style="margin-top:10px"><button id="copy">링크 복사</button><button id="refresh">새로고침</button></div></div><h2>참가 현황 <span id="progress"></span></h2><div id="participants"></div><h2>내 출발 장소</h2><input id="search" type="search" placeholder="건물, 역, 주소 검색"><div id="searchResults"></div><p>또는 지도를 터치해 주변 건물·역·정류장 중에서 고르세요.</p><div id="nearbyResults"></div><div id="mine" class="notice">아직 출발 장소를 선택하지 않았어요.</div><label>내가 만날 수 있는 시간</label><input id="availableAt" type="datetime-local"><button id="submit" class="primary" style="width:100%;margin-top:13px" disabled>내 선택 제출하기</button><div id="feedback"></div><button id="recommend" class="primary" style="width:100%;margin-top:15px" disabled>만남 지점 추천받기</button><div id="results"></div><p class="notice">다른 참가자의 장소와 시간은 공개되지 않아요. 출발 좌표는 추천 계산을 위해 서버 메모리에 보관합니다.</p></div></aside><div id="map"></div></div>
+<div id="room" class="hidden"><div class="card"><strong>모임 링크</strong><small>다른 사람에게 출발 위치는 보이지 않아요.</small><div class="share-row"><button id="share" class="primary">친구에게 공유</button><button id="copy">링크 복사</button></div><p id="shareHint" style="margin-bottom:0"></p></div><h2>참가 현황 <span id="progress"></span></h2><div id="participants"></div><button id="refresh" style="width:100%;margin-top:10px">참가 현황 새로고침</button><h2>내 출발 장소</h2><input id="search" type="search" placeholder="건물, 역, 주소 검색"><div id="searchResults"></div><p>또는 지도를 터치해 주변 건물·역·정류장 중에서 고르세요.</p><div id="nearbyResults"></div><div id="mine" class="notice">아직 출발 장소를 선택하지 않았어요.</div><label>내가 만날 수 있는 시간</label><input id="availableAt" type="datetime-local"><button id="submit" class="primary" style="width:100%;margin-top:13px" disabled>내 선택 제출하기</button><div id="feedback"></div><button id="recommend" class="primary" style="width:100%;margin-top:15px" disabled>만남 지점 추천받기</button><div id="results"></div><p class="notice">다른 참가자의 장소와 시간은 공개되지 않아요. 출발 좌표는 추천 계산을 위해 서버 메모리에 보관합니다.</p></div></aside><div id="map"></div></div>
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=__KAKAO_JS_KEY__&autoload=false"></script><script>
-const el=id=>document.getElementById(id),code=new URLSearchParams(location.search).get('room');
+const el=id=>document.getElementById(id),code=new URLSearchParams(location.search).get('room'),shareBase=decodeURIComponent('__SHARE_BASE_URL__');
 let token=code?localStorage.getItem('meetmid:'+code):null,map,ownMarker,selected,state,searchTimer,candidateMarkers=[];
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safe=s=>{try{const u=new URL(s);if(u.hostname==='place.map.kakao.com')u.protocol='https:';return u.protocol==='https:'?esc(u.href):'#'}catch{return '#'}};
@@ -18,13 +61,38 @@ function own(p,label){selected={origin:p,label};el('mine').textContent='내 출�
 function options(target,items){target.innerHTML='';if(!items.length){target.innerHTML='<p class="notice">장소를 찾지 못했어요.</p>';return}for(const item of items){const b=document.createElement('button');b.className='item';b.innerHTML='<strong>'+esc(item.label)+'</strong><small>'+esc(item.kind)+' · '+esc(item.detail)+'</small>';b.onclick=()=>own(item.origin,item.label);target.appendChild(b)}}
 function results(items){el('results').innerHTML='<h2>만남 후보</h2>'+items.map((c,i)=>'<div class="card"><strong>'+(i+1)+'. '+esc(c.name)+'역</strong>'+c.places.map(p=>'<div class="place"><a href="'+safe(p.url)+'" target="_blank" rel="noopener noreferrer">'+esc(p.name)+'</a><small> · '+esc(p.address)+'</small></div>').join('')+'</div>').join('');candidateMarkers.forEach(m=>m.setMap(null));candidateMarkers=[];if(map&&items.length){const bounds=new kakao.maps.LatLngBounds();if(selected)bounds.extend(new kakao.maps.LatLng(...selected.origin));for(const c of items){const pos=new kakao.maps.LatLng(c.lat,c.lng);candidateMarkers.push(new kakao.maps.Marker({map,position:pos,title:c.name+'역'}));bounds.extend(pos)}map.setBounds(bounds)}}
 async function refresh(){if(!code||!token)return;try{state=await api('/api/rooms/'+code,'GET',null,true);showRoom();el('badge').textContent=state.joined+' / '+state.capacity+'명';el('progress').textContent='('+state.joined+'/'+state.capacity+')';el('participants').innerHTML=Array.from({length:state.capacity},(_,i)=>{const p=state.participants[i];return '<div class="status"><strong>'+(i+1)+'번 참가자'+(p?.me?' · 나':'')+'</strong><span>'+(p?(p.hasPlace?'장소 ✓':'장소 대기')+' · '+(p.hasTime?'시간 ✓':'시간 대기'):'초대 대기')+'</span></div>'}).join('');if(state.mine.origin&&!selected){el('availableAt').value=state.mine.availableAt||'';own(state.mine.origin,state.mine.label)}el('recommend').disabled=!state.ready;if(state.candidates&&!el('results').innerHTML)results(state.candidates)}catch(e){msg(e.message,true)}}
-el('create').onclick=async()=>{try{const v=await api('/api/rooms','POST',{capacity:Number(el('capacity').value),purpose:el('purpose').value});localStorage.setItem('meetmid:'+v.code,v.token);location.href='/?room='+encodeURIComponent(v.code)}catch(e){alert(e.message)}};
+el('create').onclick=async()=>{
+ const button=el('create');button.disabled=true;
+ try{
+  const v=await api('/api/rooms','POST',{capacity:Number(el('capacity').value),purpose:el('purpose').value});
+  localStorage.setItem('meetmid:'+v.code,v.token);
+  const link=(shareBase||location.origin).replace(/\/$/,'')+'/?room='+encodeURIComponent(v.code);
+  try{await navigator.clipboard.writeText(link);sessionStorage.setItem('meetmid:created:'+v.code,'copied')}
+  catch{sessionStorage.setItem('meetmid:created:'+v.code,'manual')}
+  location.href=link;
+ }catch(e){alert(e.message);button.disabled=false}
+};
 el('join').onclick=async()=>{try{const v=await api('/api/rooms/'+code+'/join','POST');token=v.token;localStorage.setItem('meetmid:'+code,token);await refresh()}catch(e){alert(e.message)}};
-el('copy').onclick=async()=>{const link=location.origin+'/?room='+code;try{await navigator.clipboard.writeText(link);msg('모임 링크를 복사했어요.')}catch{prompt('이 링크를 복사해 주세요.',link)}};
+const localOnly=!shareBase&&(location.hostname==='localhost'||location.hostname==='127.0.0.1');
+const link=()=> (shareBase||location.origin).replace(/\/$/,'')+'/?room='+encodeURIComponent(code);
+async function copyLink(){
+ try{await navigator.clipboard.writeText(link());el('shareHint').textContent='링크를 복사했어요. 친구에게 붙여넣어 보내세요.'+(localOnly?' 현재 주소는 같은 기기에서만 열려요.':'')}
+ catch{prompt('아래 링크를 복사해 주세요.',link())}
+}
+el('copy').onclick=copyLink;
+el('share').onclick=async()=>{
+ if(navigator.share){try{await navigator.share({title:'우리 어디서 만날까?',text:'모임 장소를 함께 정해요',url:link()})}catch(e){if(e.name!=='AbortError')await copyLink()}}
+ else await copyLink();
+};
 el('refresh').onclick=refresh;el('availableAt').oninput=()=>el('submit').disabled=!selected||!el('availableAt').value;
 el('submit').onclick=async()=>{try{await api('/api/rooms/'+code+'/origin','POST',{origin:selected.origin,label:selected.label,availableAt:el('availableAt').value},true);msg('내 장소와 시간을 제출했어요.');el('results').innerHTML='';await refresh()}catch(e){msg(e.message,true)}};
 el('recommend').onclick=async()=>{const b=el('recommend');b.disabled=true;b.textContent='계산 중…';try{const v=await api('/api/rooms/'+code+'/recommend','POST',null,true);results(v.candidates);msg('만남 후보를 찾았어요.')}catch(e){msg(e.message,true)}finally{b.textContent='만남 지점 추천받기';b.disabled=!state?.ready}};
 el('search').oninput=()=>{clearTimeout(searchTimer);const q=el('search').value.trim();if(q.length<2){el('searchResults').innerHTML='';return}searchTimer=setTimeout(async()=>{try{const v=await api('/api/search?room='+encodeURIComponent(code)+'&q='+encodeURIComponent(q),'GET',null,true);if(el('search').value.trim()===q)options(el('searchResults'),v.options)}catch(e){msg(e.message,true)}},350)};
-if(!code)el('start').classList.remove('hidden');else if(token){refresh();setInterval(refresh,5000)}else{el('start').classList.add('hidden');el('invite').classList.remove('hidden')}
+if(!code)el('start').classList.remove('hidden');else if(token){
+ refresh();setInterval(refresh,5000);
+ const created=sessionStorage.getItem('meetmid:created:'+code);
+ if(created){sessionStorage.removeItem('meetmid:created:'+code);setTimeout(()=>{el('shareHint').textContent=created==='copied'?'모임 링크가 자동으로 복사됐어요. 친구에게 붙여넣어 보내세요.':'모임이 만들어졌어요. 공유 버튼으로 친구를 초대하세요.';if(localOnly)el('shareHint').textContent+=' 현재 주소는 같은 기기에서만 열려요.'},100)}
+ if(!shareBase&&(location.hostname==='localhost'||location.hostname==='127.0.0.1'))el('shareHint').textContent='현재 주소는 이 기기에서만 열려요. 다른 기기 초대는 접근 가능한 주소가 필요해요.';
+}else{el('start').classList.add('hidden');el('invite').classList.remove('hidden')}
 if(typeof kakao==='undefined'||!kakao.maps)el('map').innerHTML='<p>카카오맵 SDK 설정을 확인해 주세요.</p>';else kakao.maps.load(()=>{map=new kakao.maps.Map(el('map'),{center:new kakao.maps.LatLng(37.565,126.99),level:8});if(selected)own(selected.origin,selected.label);kakao.maps.event.addListener(map,'click',async e=>{if(!token){alert('먼저 모임에 참여해 주세요.');return}el('nearbyResults').innerHTML='<p class="notice">주변 장소를 찾고 있어요.</p>';try{const v=await api('/api/nearby?room='+encodeURIComponent(code)+'&lat='+e.latLng.getLat()+'&lng='+e.latLng.getLng(),'GET',null,true);options(el('nearbyResults'),v.options)}catch(error){msg(error.message,true)}})});
 </script></html>

@@ -125,7 +125,7 @@ http.createServer(async(req,res)=>{
  if(req.method==='GET' && url.pathname==='/health')return send(res,200,{ok:true,apiConfigured:!!process.env.KAKAO_REST_API_KEY});
  if(req.method==='GET' && url.pathname==='/'){
   res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store'});
-  return res.end(page.replace('__KAKAO_JS_KEY__',encodeURIComponent(process.env.KAKAO_JS_KEY||'')));
+  return res.end(page.replace('__KAKAO_JS_KEY__',encodeURIComponent(process.env.KAKAO_JS_KEY||'')).replace('__SHARE_BASE_URL__',encodeURIComponent(process.env.SHARE_BASE_URL||'')));
  }
  try{
   if(req.method==='POST' && url.pathname==='/api/rooms'){

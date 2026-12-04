@@ -4,7 +4,7 @@ const {spawn}=require('node:child_process');
 const path=require('node:path');
 test('room hides other participants locations and times',async()=>{
  const port=39000+Math.floor(Math.random()*1000);
- const child=spawn(process.execPath,[path.join(__dirname,'../server.js')],{env:{...process.env,PORT:String(port),KAKAO_REST_API_KEY:''},stdio:'ignore'});
+ const child=spawn(process.execPath,[path.join(__dirname,'../server.js')],{env:{...process.env,PORT:String(port),KAKAO_REST_API_KEY:'',SHARE_BASE_URL:'https://example.test'},stdio:'ignore'});
  const base='http://127.0.0.1:'+port;
  const request=async(url,method='GET',data,token)=>{
   const response=await fetch(base+url,{method,headers:{...(data?{'content-type':'application/json'}:{}),...(token?{'x-room-token':token}:{})},body:data?JSON.stringify(data):undefined});
@@ -14,6 +14,8 @@ test('room hides other participants locations and times',async()=>{
   let ready=false;
   for(let i=0;i<30;i++){try{if((await request('/health')).status===200){ready=true;break}}catch{}await new Promise(r=>setTimeout(r,100))}
   assert.equal(ready,true);
+  const page=await (await fetch(base+'/')).text();
+  assert.match(page,/https%3A%2F%2Fexample.test/);
   const created=await request('/api/rooms','POST',{capacity:2,purpose:'식사'});
   assert.equal(created.status,201);
   const {code,token:alice}=created.data;
