@@ -114,7 +114,6 @@ async function recommend(room){
   const times=await Promise.all(origins.map(o=>route(o,[s[1],s[2]])));
   if(times.some(t=>t===null))continue;
   results.push({name:s[0],lat:s[1],lng:s[2],
-   spreadMinutes:Math.round((Math.max(...times)-Math.min(...times))/60),
    score:Math.max(...times)-Math.min(...times)+Math.max(...times)*0.2});
  }
  const top=results.sort((a,b)=>a.score-b.score).slice(0,3);
